@@ -1,124 +1,178 @@
-# CityFix Backend API
+# 🏙️ CityFix – Community Issue Reporting System
 
-Backend API for the CityFix Community Issue Reporting System.
+CityFix is a full-stack web app that lets citizens report local civic issues (like garbage, road damage, or broken lights) with photos and location, and lets workers and admins resolve them. Citizens track their reports, workers update progress on assigned tasks, and admins manage everything from one dashboard.
 
-## 🚀 Quick Start
+## 📑 Table of Contents
 
-### Prerequisites
-- Node.js (v18 or higher)
-- npm
+- [Features](#-features)
+- [Tech Stack](#-tech-stack)
+- [Project Structure](#-project-structure)
+- [Getting Started](#-getting-started)
+- [Environment Variables](#-environment-variables)
+- [User Roles and Flows](#-user-roles-and-flows)
+- [API Reference](#-api-reference)
+- [Database Schema](#-database-schema)
+- [Security](#-security)
+- [Deployment](#-deployment)
+- [Development](#-development)
+- [Troubleshooting](#-troubleshooting)
 
-### Installation
-```bash
-# Install dependencies
-npm install
+## 🎨 Features
 
-# Create environment file
-cp .env.example .env
+### For Users
+- **Citizens:** register, submit reports with photos and location, and track status
+- **Workers:** view assigned tasks, update progress, and upload progress photos
+- **Admins:** manage all reports, assign workers, manage worker accounts, view analytics, and export data
 
-# Start development server
-npm run dev
-```
+### App Features
+- Role-based dashboards and route protection
+- Photo upload for reports
+- Interactive Andhra Pradesh map showing reports and worker coverage
+- Live status tracking (submitted → in-progress → completed)
+- Analytics and performance reports
+- Dark / light theme toggle
+- Responsive design for desktop and mobile
+- Glass morphism and gradient (aurora) styling
 
-### Production
-```bash
-# Start production server
-npm start
-```
+## 🧰 Tech Stack
 
-## 📡 API Endpoints
+**Frontend:** React, Vite, Axios, Bootstrap, custom CSS (theme variables)
 
-### Authentication
-- `POST /api/register` - Register new user
-- `POST /api/login` - User login
-
-### Reports
-- `GET /api/reports` - Get reports (filtered by user role)
-- `POST /api/reports` - Create new report (with file upload)
-- `PUT /api/reports/:id/status` - Update report status
-
-### Workers (Admin only)
-- `GET /api/workers` - Get all workers
-- `POST /api/workers` - Create new worker
-- `GET /api/workers/nearby` - Get nearby workers
-
-## 🔧 Environment Variables
-
-Copy `.env.example` to `.env` and update:
-
-- `NODE_ENV` - Environment (development/production)
-- `PORT` - Server port (default: 5000)
-- `JWT_SECRET` - Secret key for JWT tokens
-- `ALLOWED_ORIGINS` - CORS allowed origins
+**Backend:** Node.js, SQLite, JWT authentication, bcrypt, file uploads
 
 ## 📁 Project Structure
 
 ```
-backend/
-├── server.js          # Main server file
-├── package.json       # Dependencies and scripts
-├── .env.example       # Environment variables template
-├── cityfix.db         # SQLite database (auto-created)
-├── uploads/           # File upload directory (auto-created)
-└── README.md          # This file
+CityFix/
+├── backend/
+│   ├── server.js              # Main server file (routes + logic)
+│   ├── package.json
+│   ├── .env.example           # Environment variables template
+│   ├── cityfix.db             # SQLite database (auto-created)
+│   └── uploads/               # Uploaded photos (auto-created)
+│
+└── client/
+    ├── public/
+    ├── src/
+    │   ├── components/        # AdminDashboard, CitizenDashboard, WorkerDashboard,
+    │   │                      # Login, Register, Navbar, UserTypeSelection,
+    │   │                      # WorkerManagement, ThemeToggle
+    │   ├── context/           # AuthContext, ThemeContext
+    │   ├── pages/             # Home, Dashboard
+    │   ├── assets/            # Static assets
+    │   ├── App.jsx            # Main app component and routing
+    │   ├── App.css
+    │   ├── index.css          # Global styles
+    │   └── main.jsx           # App entry point
+    ├── package.json
+    └── vite.config.js
 ```
 
-## 🗄️ Database Schema
+## 🚀 Getting Started
 
-### Users Table
-- `id` - Primary key
-- `name` - User full name
-- `email` - Unique email address
-- `password` - Hashed password
-- `role` - User role (citizen/worker/admin)
-- `location` - Location name
-- `latitude` - GPS latitude
-- `longitude` - GPS longitude
-- `created_at` - Creation timestamp
+### Prerequisites
+- Node.js v18 or higher
+- npm
 
-### Reports Table
-- `id` - Primary key
-- `user_id` - Foreign key to users
-- `category` - Issue category
-- `photo` - Uploaded photo filename
-- `location` - Issue location
-- `latitude` - GPS latitude
-- `longitude` - GPS longitude
-- `description` - Issue description
-- `status` - Report status (submitted/in-progress/completed)
-- `assigned_worker_id` - Assigned worker ID
-- `admin_notes` - Admin notes
-- `created_at` - Creation timestamp
-- `updated_at` - Last update timestamp
+### 1. Clone the repository
 
-## 🔐 Default Admin Account
+```bash
+git clone <your-repo-url>
+cd CityFix
+```
 
-- **Email**: admin@cityfix.com
-- **Password**: admin123
+### 2. Start the backend
 
-⚠️ **Change this in production!**
+```bash
+cd backend
+npm install
+cp .env.example .env     # then edit .env (see Environment Variables)
+npm run dev
+```
 
-## 🚀 Deployment
+The API runs on **http://localhost:5000**. The database and `uploads/` folder are created automatically on first run.
 
-### Railway
-1. Push to GitHub
-2. Connect repository to Railway
-3. Set environment variables
-4. Deploy automatically
+### 3. Start the frontend
 
-### Heroku
-1. Install Heroku CLI
-2. `heroku create your-app-name`
-3. `git push heroku main`
+Open a second terminal:
 
-### Render
-1. Connect GitHub repository
-2. Set build command: `npm install`
-3. Set start command: `npm start`
+```bash
+cd client
+npm install
+npm run dev
+```
 
-## 📝 API Usage Examples
+The app runs on **http://localhost:3000** and proxies API calls to the backend at port 5000.
 
-### Register User
+### 4. Log in as admin
+
+A default admin account is created automatically:
+
+| Email | Password |
+|-------|----------|
+| admin@cityfix.com | admin123 |
+
+> ⚠️ **Change this password before deploying to production.**
+
+## 🔧 Environment Variables
+
+### Backend (`backend/.env`)
+
+| Variable | Description |
+|----------|-------------|
+| `NODE_ENV` | `development` or `production` |
+| `PORT` | Server port (default: `5000`) |
+| `JWT_SECRET` | Secret key used to sign JWT tokens. Use a long, random value |
+| `ALLOWED_ORIGINS` | Allowed CORS origins, e.g. `http://localhost:3000` |
+
+### Frontend (`client/.env`)
+
+```env
+VITE_API_URL=http://localhost:5000
+VITE_APP_NAME=CityFix
+```
+
+## 👥 User Roles and Flows
+
+### Citizen
+1. Visit the homepage and click **Get Started**
+2. Select **Citizen**, then register or log in
+3. Submit reports with a photo and location
+4. Track report status and updates
+
+### Worker
+1. Visit the homepage and click **Get Started**
+2. Select **Worker** and log in (accounts are created by an admin)
+3. View assigned tasks
+4. Update task status and upload progress photos
+
+### Admin
+1. Visit the homepage and click **Get Started**
+2. Select **Admin** and log in
+3. View all reports and analytics
+4. Assign workers to reports
+5. Manage worker accounts
+6. Export data and performance reports
+
+## 📡 API Reference
+
+Protected routes need an `Authorization: Bearer <token>` header.
+
+| Method | Endpoint | Description | Access |
+|--------|----------|-------------|--------|
+| POST | `/api/register` | Register a new user | Public |
+| POST | `/api/login` | Log in and receive a JWT | Public |
+| GET | `/api/reports` | Get reports (filtered by user role) | Logged in |
+| POST | `/api/reports` | Create a report (with photo upload) | Logged in |
+| PUT | `/api/reports/:id/status` | Update report status | Logged in |
+| GET | `/api/workers` | Get all workers | Admin |
+| POST | `/api/workers` | Create a new worker | Admin |
+| GET | `/api/workers/nearby` | Get nearby workers | Admin |
+
+### Example Requests
+
+**Register**
+
 ```javascript
 POST /api/register
 {
@@ -129,7 +183,8 @@ POST /api/register
 }
 ```
 
-### Login
+**Login**
+
 ```javascript
 POST /api/login
 {
@@ -138,7 +193,8 @@ POST /api/login
 }
 ```
 
-### Create Report
+**Create Report** (sent as `FormData`)
+
 ```javascript
 POST /api/reports
 Headers: { Authorization: "Bearer <token>" }
@@ -152,31 +208,106 @@ FormData: {
 }
 ```
 
-## 🛠️ Development
+## 🗄️ Database Schema
 
-### Available Scripts
-- `npm run dev` - Start development server with nodemon
-- `npm start` - Start production server
-- `npm test` - Run tests (not implemented yet)
+### Users
 
-### Adding New Features
-1. Add routes in `server.js`
-2. Update database schema if needed
-3. Test with Postman or similar tool
-4. Update this README
+| Column | Description |
+|--------|-------------|
+| `id` | Primary key |
+| `name` | Full name |
+| `email` | Unique email address |
+| `password` | Hashed password |
+| `role` | `citizen`, `worker`, or `admin` |
+| `location` | Location name |
+| `latitude` | GPS latitude |
+| `longitude` | GPS longitude |
+| `created_at` | Creation timestamp |
 
-## 🔒 Security Features
+### Reports
 
-- Password hashing with bcrypt
-- JWT token authentication
+| Column | Description |
+|--------|-------------|
+| `id` | Primary key |
+| `user_id` | Foreign key to users |
+| `category` | Issue category |
+| `photo` | Uploaded photo filename |
+| `location` | Issue location |
+| `latitude` | GPS latitude |
+| `longitude` | GPS longitude |
+| `description` | Issue description |
+| `status` | `submitted`, `in-progress`, or `completed` |
+| `assigned_worker_id` | Assigned worker's ID |
+| `admin_notes` | Notes from admin |
+| `created_at` | Creation timestamp |
+| `updated_at` | Last update timestamp |
+
+## 🔒 Security
+
+- Passwords hashed with bcrypt
+- JWT-based authentication with role-based route protection
+- JWT stored in `sessionStorage` (session ends when the browser closes)
 - File upload validation
 - CORS protection
-- SQL injection prevention with parameterized queries
+- Parameterized queries to prevent SQL injection
+- XSS protection through React's default escaping
 
-## 📞 Support
+## 🚀 Deployment
 
-For issues and questions:
-1. Check the logs for error messages
-2. Verify environment variables are set
-3. Ensure database permissions are correct
-4. Check CORS settings for frontend integration
+### Backend (Railway / Render / Heroku)
+
+1. Push the project to GitHub
+2. Connect the repository to your hosting platform and set the `backend` folder as the root
+3. Set the environment variables (`NODE_ENV`, `PORT`, `JWT_SECRET`, `ALLOWED_ORIGINS`)
+4. Build command: `npm install`, start command: `npm start`
+
+> **Note:** The SQLite database and `uploads/` folder live on disk. On platforms with temporary storage, attach a persistent volume or the data will be lost on redeploy.
+
+### Frontend (Netlify / Vercel)
+
+```bash
+cd client
+npm run build
+```
+
+- **Netlify:** drag and drop the `dist` folder at netlify.com
+- **Vercel:** run `npm i -g vercel`, then `vercel --prod`
+- **Manual:** upload the `dist` folder to any web server
+
+Set `VITE_API_URL` to your deployed backend URL, and add your frontend URL to the backend's `ALLOWED_ORIGINS`.
+
+## 🛠️ Development
+
+### Backend scripts
+
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start dev server with nodemon |
+| `npm start` | Start production server |
+| `npm test` | Run tests (not implemented yet) |
+
+### Frontend scripts
+
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start development server |
+| `npm run build` | Build for production |
+| `npm run preview` | Preview the production build |
+| `npm run lint` | Run ESLint |
+
+### Adding a new feature
+
+1. **Backend:** add routes in `server.js`, update the database schema if needed, and test with Postman
+2. **Frontend:** create a component in `src/components/`, add routing in `App.jsx`, update context if needed, and style with the CSS theme variables
+3. Test on different screen sizes
+4. Update this README
+
+## 🩺 Troubleshooting
+
+1. Check the browser console and the backend logs for errors
+2. Make sure the backend is running on port 5000
+3. Check the browser's Network tab for failed API calls
+4. Verify the environment variables in both `.env` files
+5. Check that `ALLOWED_ORIGINS` includes your frontend URL (CORS errors)
+6. Make sure all dependencies are installed (`npm install` in both folders)
+7. Clear the browser cache if the UI looks outdated
